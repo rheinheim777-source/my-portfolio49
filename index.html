@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="ja" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WASEDA GAI Education - AI Reskilling Solutions</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans JP"', 'sans-serif'],
+                        display: ['"Oswald"', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            primary: '#2C3E50', // ダークブルー
+                            accent: '#E74C3C',  // レッド
+                            light: '#ECF0F1',   // ライトグレー
+                            dark: '#0f172a',    // より深いブルー（ダークモード用）
+                            cyber: '#00f2fe',   // アクセント用シアン
+                        }
+                    },
+                    animation: {
+                        'slow-zoom': 'zoom 20s infinite alternate',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        zoom: { '0%': { transform: 'scale(1)' }, '100%': { transform: 'scale(1.1)' } },
+                        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-20px)' } }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 共通ガイドライン: PCで左右100pxのマージン確保 */
+        .guide-container {
+            width: 100%;
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+            padding-left: 24px; /* モバイル用デフォルト */
+            padding-right: 24px;
+        }
+        
+        /* PC画面 (1024px以上) での指定 */
+        @media (min-width: 1024px) {
+            .guide-container {
+                padding-left: 100px;
+                padding-right: 100px;
+                max-width: 1400px; /* コンテンツ幅を適切に制限 */
+            }
+        }
+
+        .reveal { opacity: 0; transform: translateY(30px); transition: all 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        
+        .hero-mask { clip-path: polygon(0 0, 100% 0, 100% 88%, 0 100%); }
+        .hero-overlay { background: linear-gradient(135deg, rgba(44, 62, 80, 0.95) 0%, rgba(44, 62, 80, 0.7) 60%, rgba(231, 76, 60, 0.2) 100%); }
+
+        /* カリキュラム用コネクター（横軸） */
+        .phase-connector {
+            position: absolute;
+            top: 50%;
+            right: -2rem;
+            width: 2rem;
+            height: 2px;
+            background: #E74C3C;
+            display: none;
+            z-index: 0;
+        }
+        @media (min-width: 1024px) {
+            .phase-connector { display: block; }
+        }
+
+        /* 三方良しアニメーション */
+        .tri-circle { transition: transform 0.5s ease; cursor: pointer; }
+        .tri-container:hover .tri-circle-1 { transform: translate(-10px, -10px); }
+        .tri-container:hover .tri-circle-2 { transform: translate(10px, -10px); }
+        .tri-container:hover .tri-circle-3 { transform: translate(0, 10px); }
+        
+        /* Dark Mode Toggle */
+        .mode-toggle-btn { position: relative; width: 48px; height: 24px; border-radius: 12px; background: #bdc3c7; cursor: pointer; transition: background 0.3s; }
+        .dark .mode-toggle-btn { background: #E74C3C; }
+        .mode-toggle-circle { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; border-radius: 50%; background: white; transition: left 0.3s; }
+        .dark .mode-toggle-circle { left: 26px; }
+    </style>
+    
+</head>
+
+
+
+
+<body class="bg-brand-light text-brand-primary dark:bg-brand-dark dark:text-brand-light antialiased" id="top">
+
+    <!-- Header -->
+    <header class="fixed top-0 w-full z-50 bg-white/90 dark:bg-brand-dark/90 backdrop-blur-md border-b border-brand-primary/10 transition-all duration-300 h-20 flex items-center shadow-sm">
+        <div class="guide-container flex justify-between items-center h-full">
+            <a href="#top" class="flex items-center gap-2 group">
+                <div class="w-8 h-8 bg-brand-primary group-hover:bg-brand-accent transition-colors rounded flex items-center justify-center text-white font-bold">∞</div>
+                <span class="font-display font-bold text-xl tracking-tight">WASEDA GAI <span class="text-brand-accent">EDU</span></span>
+            </a>
+            
+            <nav class="hidden lg:flex items-center gap-8">
+                <a href="#top" class="text-xs font-bold hover:text-brand-accent transition tracking-widest uppercase">TOP</a>
+                <a href="#service" class="text-xs font-bold hover:text-brand-accent transition tracking-widest uppercase">SERVICE</a>
+                <a href="#curriculum" class="text-xs font-bold hover:text-brand-accent transition tracking-widest uppercase">CURRICULUM</a>
+                <a href="#about" class="text-xs font-bold hover:text-brand-accent transition tracking-widest uppercase">ABOUT</a>
+                <a href="#access" class="text-xs font-bold hover:text-brand-accent transition tracking-widest uppercase">ACCESS</a>
+                <a href="#contact" class="text-xs font-bold hover:text-brand-accent transition tracking-widest uppercase">CONTACT</a>
+                
+                <div class="flex items-center gap-2 ml-4">
+                    <i class="fas fa-sun text-xs text-orange-400"></i>
+                    <div class="mode-toggle-btn" id="mode-toggle">
+                        <div class="mode-toggle-circle"></div>
+                    </div>
+                    <i class="fas fa-moon text-xs text-brand-primary dark:text-blue-300"></i>
+                </div>
+            </nav>
+            
+            <button class="lg:hidden" id="menu-open"><i class="fas fa-bars text-xl"></i></button>
+        </div>
+    </header>
+
+    <!-- Mobile Menu -->
+    <div id="mobile-menu" class="fixed inset-0 bg-brand-primary text-white z-[100] translate-x-full transition-transform duration-500 flex flex-col items-center justify-center gap-8 lg:hidden">
+        <button id="menu-close" class="absolute top-8 right-8 text-3xl">×</button>
+        <a href="#top" class="text-2xl font-bold mobile-link">TOP</a>
+        <a href="#service" class="text-2xl font-bold mobile-link">SERVICE</a>
+        <a href="#curriculum" class="text-2xl font-bold mobile-link">CURRICULUM</a>
+        <a href="#about" class="text-2xl font-bold mobile-link">ABOUT</a>       
+        <a href="#contact" class="text-2xl font-bold mobile-link text-brand-accent">CONTACT</a>
+        <a href="#access" class="text-2xl font-bold mobile-link">ACCESS</a>
+        <a href="#info" class="text-2xl font-bold mobile-link">INFO</a>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-20 overflow-hidden bg-brand-primary hero-mask">
+        <div class="absolute inset-0 z-0">
+            <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=2000&auto=format&fit=crop" 
+                 alt="Advanced AI Background" 
+                 class="w-full h-full object-cover animate-slow-zoom opacity-80">
+            <div class="absolute inset-0 hero-overlay"></div>
+            <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(white 1px, transparent 1px); background-size: 30px 30px;"></div>
+        </div>
+
+        <div class="guide-container relative z-10 text-white w-full">
+            <div class="grid lg:grid-cols-2 gap-12 items-center">
+                <div class="reveal">
+                <div class="inline-block px-3 py-1 mb-6 border border-brand-cyber text-brand-cyber text-xs font-bold tracking-widest rounded-full uppercase bg-brand-dark/50 backdrop-blur">
+                        Next Generation Reskilling
+                </div>            
+
+        <h1 class="text-2xl md:text-3xl lg:text-[42px] font-bold leading-tight mb-8 tracking-tight lg:whitespace-nowrap">
+            AIをすべての人へ。<br><br>社会の知能インフラをここから実装する。
+        </h1>
+
+        <div class="relative mb-10">
+            <p class="text-sm md:text-base lg:text-lg text-slate-300 leading-relaxed border-l-2 border-brand-cyber pl-6 -ml-[2px] lg:max-w-none">
+                ボトルネックを解消し、人と社会を「三方良し」でつなぐ。<br class="hidden md:block">
+                ハローワーク・職業訓練校に特化した、実践型生成AIリスキリング。
+            </p>
+        </div>
+                    <div class="flex flex-wrap gap-4">
+                        <a href="#contact" class="px-8 py-4 bg-brand-accent hover:bg-red-600 text-white font-bold rounded shadow-[0_0_20px_rgba(231,76,60,0.4)] hover:shadow-[0_0_30px_rgba(231,76,60,0.6)] transition-all transform hover:-translate-y-1">
+                            お問い合わせ
+                        </a>
+                        <a href="#service" class="px-8 py-4 border border-white/30 text-white font-bold rounded hover:bg-white/10 backdrop-blur-sm transition-all">
+                            サービス詳細
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="hidden lg:flex justify-center items-center reveal" style="transition-delay: 200ms;">
+                    <div class="w-[500px] h-[500px] relative animate-float">
+                        <div class="absolute inset-0 border border-white/10 rounded-full animate-[spin_30s_linear_infinite]"></div>
+                        <div class="absolute inset-10 border border-brand-accent/30 rounded-full animate-[spin_20s_linear_infinite_reverse]"></div>
+                        
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="relative w-64 h-64 bg-white/5 backdrop-blur-md rounded-2xl border border-white/20 shadow-2xl flex items-center justify-center transform rotate-6 hover:rotate-0 transition-all duration-500">
+                                <div class="text-center">
+                                    <i class="fas fa-brain text-6xl text-brand-cyber mb-4 drop-shadow-[0_0_10px_rgba(0,242,254,0.5)]"></i>
+                                    <div class="text-2xl font-bold font-display">AI DRIVEN</div>
+                                    <div class="text-xs tracking-widest opacity-70">EDUCATION</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Info Section -->
+    <section id="info" class="py-12 bg-white dark:bg-brand-dark relative z-20 -mt-10 mx-auto w-full max-w-[1224px] px-6 lg:px-[100px]">
+        <div class="rounded-xl shadow-lg border border-brand-primary/5 bg-white dark:bg-brand-dark p-8 reveal">
+            <div class="flex flex-col md:flex-row items-center gap-8">
+                <div class="flex items-center gap-4 min-w-max">
+                    <span class="text-brand-primary dark:text-brand-light font-display font-bold tracking-widest text-lg">NEWS</span>
+                    <div class="hidden md:block w-px h-6 bg-brand-primary/20"></div>
+                </div>
+                <div class="flex-1 space-y-3 w-full">
+                    <div class="flex flex-col md:flex-row gap-2 md:gap-4 md:items-center text-sm border-b border-gray-100 dark:border-white/5 pb-2">
+                        <span class="text-brand-accent text-xs font-bold">2026.03.15</span>
+                        <a href="#" class="hover:text-brand-accent transition font-medium">【リリース】「AIプロンプト実践マスター」教材パッケージを刷新しました。</a>
+                    </div>
+                    <div class="flex flex-col md:flex-row gap-2 md:gap-4 md:items-center text-sm">
+                        <span class="text-gray-400 text-xs font-bold">2026.02.01</span>
+                        <a href="#" class="hover:text-brand-accent transition">職業訓練校向け特別導入プランのご案内を開始しました。</a>
+                    </div>
+                </div>
+                <a href="#" class="text-xs font-bold border-b border-brand-primary/30 hover:border-brand-accent hover:text-brand-accent transition pb-1">VIEW ALL</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Service Section -->
+    <section id="service" class="py-32 bg-brand-light dark:bg-brand-primary/5">
+        <div class="guide-container">
+            <div class="text-center mb-20 reveal">
+                <h2 class="text-5xl font-bold mb-4 font-display">SERVICE</h2>
+                <p class="text-brand-accent font-bold tracking-widest text-sm mb-6 uppercase">Win-Win-Win Ecosystem</p>
+                <p class="max-w-2xl mx-auto opacity-70">
+                    私たちは、学校・受講生・企業の三者が共に成長できる持続可能なエコシステムを構築します。
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-2 gap-16 items-center mb-32">
+                <div class="tri-container flex justify-center reveal">
+                    <svg width="400" height="400" viewBox="0 0 400 400" class="w-full max-w-[400px]">
+                        <circle cx="200" cy="180" r="60" fill="none" stroke="#E74C3C" stroke-width="1" stroke-dasharray="4 4" class="animate-pulse" />
+                        <text x="200" y="185" text-anchor="middle" font-weight="bold" fill="#E74C3C" font-size="14" font-family="sans-serif">Win-Win-Win</text>
+                        
+                        <path d="M200 150 L150 200" stroke="#bdc3c7" stroke-width="1" fill="none" />
+                        <path d="M200 150 L250 200" stroke="#bdc3c7" stroke-width="1" fill="none" />
+                        <path d="M180 240 L220 240" stroke="#bdc3c7" stroke-width="1" fill="none" />
+
+                        <g class="tri-circle tri-circle-1 group">
+                            <circle cx="200" cy="80" r="70" class="fill-white dark:fill-brand-primary shadow-lg group-hover:stroke-brand-accent" stroke="#2C3E50" stroke-width="2" />
+                            <text x="200" y="75" text-anchor="middle" font-weight="bold" class="fill-brand-primary dark:fill-white" font-size="16">学校</text>
+                            <text x="200" y="95" text-anchor="middle" class="fill-slate-500" font-size="11">リソース不足解消</text>
+                            <foreignObject x="188" y="40" width="24" height="24"><div class="text-center text-brand-primary dark:text-white"><i class="fas fa-school"></i></div></foreignObject>
+                        </g>
+                        
+                        <g class="tri-circle tri-circle-2 group">
+                            <circle cx="110" cy="240" r="70" class="fill-white dark:fill-brand-primary shadow-lg group-hover:stroke-brand-accent" stroke="#2C3E50" stroke-width="2" />
+                            <text x="110" y="235" text-anchor="middle" font-weight="bold" class="fill-brand-primary dark:fill-white" font-size="16">受講生</text>
+                            <text x="110" y="255" text-anchor="middle" class="fill-slate-500" font-size="11">最先端スキルの習得</text>
+                            <foreignObject x="98" y="200" width="24" height="24"><div class="text-center text-brand-primary dark:text-white"><i class="fas fa-user-graduate"></i></div></foreignObject>
+                        </g>
+                        
+                        <g class="tri-circle tri-circle-3 group">
+                            <circle cx="290" cy="240" r="70" class="fill-white dark:fill-brand-primary shadow-lg group-hover:stroke-brand-accent" stroke="#2C3E50" stroke-width="2" />
+                            <text x="290" y="235" text-anchor="middle" font-weight="bold" class="fill-brand-primary dark:fill-white" font-size="16">企業</text>
+                            <text x="290" y="255" text-anchor="middle" class="fill-slate-500" font-size="11">即戦力AI人材の獲得</text>
+                            <foreignObject x="278" y="200" width="24" height="24"><div class="text-center text-brand-primary dark:text-white"><i class="fas fa-building"></i></div></foreignObject>
+                        </g>
+                    </svg>
+                </div>
+
+                <div class="space-y-8 reveal" style="transition-delay: 300ms;">
+                    <div class="bg-white dark:bg-brand-dark p-6 rounded-lg shadow-sm border-l-4 border-brand-accent">
+                        <h3 class="text-xl font-bold mb-2 flex items-center gap-2"><i class="fas fa-school text-brand-accent"></i> 学校のメリット</h3>
+                        <p class="text-sm opacity-70">最新のAI教材をパッケージで提供。カリキュラム・コンテンツ開発や講師の確保といった負担することなく、直ちに導入できます。</p>
+                    </div>
+                    <div class="bg-white dark:bg-brand-dark p-6 rounded-lg shadow-sm border-l-4 border-brand-primary">
+                        <h3 class="text-xl font-bold mb-2 flex items-center gap-2"><i class="fas fa-user-graduate text-brand-primary dark:text-white"></i> 受講生のメリット</h3>
+                        <p class="text-sm opacity-70">企業ニーズにマッチングしながら基礎からシステム構築まで目標設定可能。市場価値の極めて高い「生成AI活用スキル」を短期間で習得できます。</p>
+                    </div>
+                    <div class="bg-white dark:bg-brand-dark p-6 rounded-lg shadow-sm border-l-4 border-slate-400">
+                        <h3 class="text-xl font-bold mb-2 flex items-center gap-2"><i class="fas fa-building text-slate-500"></i> 企業のメリット</h3>
+                        <p class="text-sm opacity-70">企業は職業訓練スタート時より青田買い的に内定を出し、安定的に人材確保する好循環へ。社内のDX・業務効率化を即座に加速させることが可能です。</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mb-12 reveal">
+                <p class="text-brand-primary dark:text-brand-cyber font-bold tracking-widest text-xs mb-2 uppercase">Core Services</p>
+                <h3 class="text-2xl font-bold">未来を創る3つの柱</h3>
+            </div>
+            
+            <div class="grid md:grid-cols-3 gap-8 reveal">
+                <div class="bg-white dark:bg-brand-dark p-10 rounded-xl shadow-lg border border-brand-primary/5 hover:border-brand-accent hover:-translate-y-2 transition-all duration-300 group">
+                    <div class="w-14 h-14 bg-brand-light dark:bg-white/5 rounded-lg flex items-center justify-center mb-6 group-hover:bg-brand-accent transition-colors">
+                        <i class="fas fa-video text-2xl text-brand-primary dark:text-white group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h4 class="text-lg font-bold mb-4">教育DXパッケージ</h4>
+                    <p class="text-sm opacity-70 leading-relaxed">35万人がオンラインで学んだ実証済みの学習コンテンツをそのまま提供。eラーニングと対面指導を組み合わせたハイブリッド学習を実現。</p>
+                </div>
+                
+                <div class="bg-white dark:bg-brand-dark p-10 rounded-xl shadow-lg border border-brand-primary/5 hover:border-brand-accent hover:-translate-y-2 transition-all duration-300 group">
+                    <div class="w-14 h-14 bg-brand-light dark:bg-white/5 rounded-lg flex items-center justify-center mb-6 group-hover:bg-brand-accent transition-colors">
+                        <i class="fas fa-chart-pie text-2xl text-brand-primary dark:text-white group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h4 class="text-lg font-bold mb-4">個々の適性を可視化</h4>
+                    <p class="text-sm opacity-70 leading-relaxed">WEBデザイナー/エンジニア領域を細分化し、個々の適性をAIが分析。個別の強みを明確にするポートフォリオ作成を支援。</p>
+                </div>
+
+                <div class="bg-white dark:bg-brand-dark p-10 rounded-xl shadow-lg border border-brand-primary/5 hover:border-brand-accent hover:-translate-y-2 transition-all duration-300 group">
+                    <div class="w-14 h-14 bg-brand-light dark:bg-white/5 rounded-lg flex items-center justify-center mb-6 group-hover:bg-brand-accent transition-colors">
+                        <i class="fas fa-hand-holding-heart text-2xl text-brand-primary dark:text-white group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h4 class="text-lg font-bold mb-4">採用マッチング支援</h4>
+                    <p class="text-sm opacity-70 leading-relaxed">AI人材を求める企業ニーズと受講生を直結。即戦力としてのスキル証明に基づいた、ミスマッチのない確実な就職を支援。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+<!-- CURRICULUM SECTION (Redesigned: Horizontal Flow for Desktop) -->
+
+    <section id="curriculum" class="py-32 bg-white dark:bg-brand-dark overflow-hidden">
+        <div class="guide-container">
+            <div class="flex flex-col lg:flex-row justify-between items-end mb-20 gap-8 reveal">
+                <div class="max-w-2xl">
+                    <h2 class="text-5xl lg:text-4xl font-bold mb-6 font-display italic tracking-tighter text-brand-primary dark:text-white">Curriculum</h2>
+                    <div class="w-24 h-1.5 bg-brand-accent mb-8"></div>
+                   
+                </div>
+            </div>
+    <section id="curriculum" class="py-24 bg-[var(--bg-secondary)] text-white overflow-hidden">
+        <div class="container mx-auto px-6 mb-10">
+            <h2 class="text-3xl font-bold">GAI Education Contents Index</h2>
+            <p class="text-slate-400">提供する教育コンテンツの目次と進捗状況</p>
+        </div>
+
+        <!-- Horizontal Scroll Container -->
+        <div class="flex overflow-x-auto hide-scroll pb-12 px-6 gap-6 snap-x snap-mandatory">
+            
+            <!-- Card 0: 特典・準備 -->
+            <div class="snap-center shrink-0 w-80 md:w-96 bg-slate-800 rounded-xl p-6 border border-slate-700 flex flex-col">
+                <div class="mb-6">
+                    <span class="text-xs font-bold text-[var(--accent)] uppercase tracking-wider">Introduction</span>
+                    <h3 class="text-2xl font-bold mt-2">はじめに<br>学習・サポート</h3>
+                </div>
+                <div class="space-y-4 flex-grow overflow-y-auto">
+                    <!-- Item -->
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>定期イベント1日リアル教室</span>
+                            <span class="text-[var(--accent)]">全国開催特典</span>
+                        </div>
+                    </div>
+                    <!-- Item -->
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>受講前の準備事項</span>
+                            <span class="text-slate-400">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-[var(--accent)] h-1.5 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                     <!-- Item -->
+                     <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>Geminiの使い方</span>
+                            <span class="text-green-400">100%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-green-500 h-1.5 rounded-full" style="width: 100%"></div></div>
+                    </div>
+                    <!-- Item -->
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>拡張機能の使い方</span>
+                            <span class="text-green-400">100%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-green-500 h-1.5 rounded-full" style="width: 100%"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 1: AIリテラシー・基本 -->
+            <div class="snap-center shrink-0 w-80 md:w-96 bg-slate-800 rounded-xl p-6 border border-slate-700 flex flex-col">
+                <div class="mb-6">
+                    <span class="text-xs font-bold text-blue-400 uppercase tracking-wider">Part 1 & 2</span>
+                    <h3 class="text-2xl font-bold mt-2">第1-2部<br>リテラシー & 基本技術</h3>
+                </div>
+                <div class="space-y-4 flex-grow overflow-y-auto">
+                    <!-- Item -->
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>第1部：生成AI入門</span>
+                            <span class="text-slate-400">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-blue-500 h-1.5 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <!-- Item -->
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>第2部-1：プロンプト実践</span>
+                            <span class="text-slate-400">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-blue-500 h-1.5 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <!-- Item -->
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1">
+                            <span>第2部-2：認定試験について</span>
+                            <span class="text-slate-400">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-blue-500 h-1.5 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: 業務別実践コース -->
+            <div class="snap-center shrink-0 w-80 md:w-96 bg-slate-800 rounded-xl p-6 border border-slate-700 flex flex-col">
+                <div class="mb-6">
+                    <span class="text-xs font-bold text-purple-400 uppercase tracking-wider">Part 3</span>
+                    <h3 class="text-2xl font-bold mt-2">第3部<br>業務別実践コース</h3>
+                </div>
+                <div class="space-y-4 flex-grow overflow-y-auto max-h-[400px]">
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>1章: テキストコンテンツ作成</span><span class="text-slate-400">0%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-purple-500 h-1.5 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>2章: Webサイト制作</span><span class="text-green-400">100%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-green-500 h-1.5 rounded-full" style="width: 100%"></div></div>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>3章: 画像コンテンツ制作</span><span class="text-yellow-400">22%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-yellow-500 h-1.5 rounded-full" style="width: 22%"></div></div>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>4章: 映像コンテンツ制作</span><span class="text-slate-400">0%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-purple-500 h-1.5 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>5章: 音声・音楽コンテンツ</span><span class="text-slate-400">0%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-purple-500 h-1.5 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>6章: 業務プロセス自動化</span><span class="text-yellow-400">14%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-yellow-500 h-1.5 rounded-full" style="width: 14%"></div></div>
+                    </div>
+                     <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>7章: ビジネスリサーチ</span><span class="text-slate-400">0%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-purple-500 h-1.5 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                     <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>8章: 組織教育活用</span><span class="text-yellow-400">20%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-yellow-500 h-1.5 rounded-full" style="width: 20%"></div></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 3: システム構築コース -->
+            <div class="snap-center shrink-0 w-80 md:w-96 bg-slate-800 rounded-xl p-6 border border-slate-700 flex flex-col">
+                <div class="mb-6">
+                    <span class="text-xs font-bold text-orange-400 uppercase tracking-wider">Part 4</span>
+                    <h3 class="text-2xl font-bold mt-2">第4部<br>生成AIシステム構築</h3>
+                </div>
+                <div class="space-y-4 flex-grow overflow-y-auto max-h-[400px]">
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>1章: チェーンプロンプト</span><span class="text-slate-400">0%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-orange-500 h-1.5 rounded-full" style="width: 0%"></div></div>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>2章: GAS自動化入門</span><span class="text-green-400">100%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-green-500 h-1.5 rounded-full" style="width: 100%"></div></div>
+                    </div>
+                     <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>3章: GASの第一歩</span><span class="text-green-400">100%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-green-500 h-1.5 rounded-full" style="width: 100%"></div></div>
+                    </div>
+                    <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>4章: AIと学ぶプログラミング</span><span class="text-green-400">100%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-green-500 h-1.5 rounded-full" style="width: 100%"></div></div>
+                    </div>
+                     <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>5章: Workspace自動化実践</span><span class="text-green-400">100%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-green-500 h-1.5 rounded-full" style="width: 100%"></div></div>
+                    </div>
+                     <div class="bg-slate-900/50 p-3 rounded">
+                        <div class="flex justify-between text-sm mb-1"><span>6章: Gemini API連携</span><span class="text-green-400">100%</span></div>
+                        <div class="w-full bg-slate-700 h-1.5 rounded-full"><div class="bg-green-500 h-1.5 rounded-full" style="width: 100%"></div></div>
+                    </div>
+                </div>
+            </div>
+
+             <!-- Spacer for scroll -->
+             <div class="w-12 shrink-0"></div>
+        </div>
+        <p class="text-center text-slate-500 mt-4 text-sm animate-pulse">← Swipe / Scroll →</p>
+    </section>
+   
+
+  
+  
+  
+  
+     
+    <!-- BACK-OFFICE IMPROVEMENT SECTION -->
+    <section id="solutions" class="py-24 lg:py-32 bg-brand-light dark:bg-brand-dark/50 overflow-hidden border-t border-brand-primary/5">
+        <div class="guide-container">
+            <div class="max-w-4xl mx-auto reveal">
+                <div class="text-center mb-16">
+                    <span class="font-mono text-brand-cyber font-bold text-sm tracking-[0.3em] uppercase block mb-4">Optimization Specs</span>
+                    <h2 class="text-3xl lg:text-3xl font-bold mb-8 font-display italic leading-tight text-brand-primary dark:text-white">
+                        BACK-OFFICE <span class="text-brand-accent">IMPROVEMENT</span>
+                    </h2>
+                    <p class="text-sm lg:text-base leading-relaxed opacity-70">
+                        「教育」に集中するための環境構築。GASによる業務効率化スペック一覧。
+                    </p>
+                </div>
+
+                <div class="engineer-card rounded-[2rem] overflow-hidden shadow-2xl border border-brand-primary/5 dark:border-white/5 bg-white/50 dark:bg-brand-dark/80 backdrop-blur-xl">
+                    <div class="overflow-x-auto no-scrollbar">
+                        <table class="w-full text-left border-collapse min-w-[600px]">
+                            <thead>
+                                <tr class="bg-brand-primary dark:bg-white/10 text-white font-mono text-[10px] tracking-[0.2em] uppercase">
+                                    <th class="py-6 px-8 border-b border-white/10">Category / カテゴリ</th>
+                                    <th class="py-6 px-8 border-b border-white/10">Traditional Issues / 従来の課題</th>
+                                    <th class="py-6 px-8 border-b border-white/10 text-brand-cyber">GAS Automation Solution / 解決策</th>
+                                </tr>
+                            </thead>
+                            <tbody class="text-sm">
+                                <tr class="group hover:bg-brand-accent/5 transition-colors">
+                                    <td class="py-8 px-8 border-b border-brand-primary/5 dark:border-white/5 align-top">
+                                        <div class="font-bold flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-lg bg-brand-accent/10 flex items-center justify-center text-brand-accent">
+                                                <i class="fas fa-database text-xs"></i>
+                                            </div>
+                                            問合せ管理
+                                        </div>
+                                    </td>
+                                    <td class="py-8 px-8 border-b border-brand-primary/5 dark:border-white/5 opacity-60 leading-relaxed">
+                                        メール・電話での個別対応。<br>
+                                        進捗不透明・共有困難。
+                                    </td>
+                                    <td class="py-8 px-8 border-b border-brand-primary/5 dark:border-white/5 font-bold">
+                                        <div class="font-mono text-[10px] text-brand-cyber mb-1">> 自動DB同期</div>
+                                        全情報をリアルタイム集約。返信漏れ防止。
+                                    </td>
+                                </tr>
+                                <tr class="group hover:bg-brand-accent/5 transition-colors">
+                                    <td class="py-8 px-8 border-b border-brand-primary/5 dark:border-white/5 align-top">
+                                        <div class="font-bold flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-lg bg-brand-accent/10 flex items-center justify-center text-brand-accent">
+                                                <i class="fas fa-paper-plane text-xs"></i>
+                                            </div>
+                                            連絡・通知
+                                        </div>
+                                    </td>
+                                    <td class="py-8 px-8 border-b border-brand-primary/5 dark:border-white/5 opacity-60 leading-relaxed">
+                                        コピペによる個別送信。<br>
+                                        誤送信リスク・工数増。
+                                    </td>
+                                    <td class="py-8 px-8 border-b border-brand-primary/5 dark:border-white/5 font-bold">
+                                        <div class="font-mono text-[10px] text-brand-cyber mb-1">> スマート一括配信</div>
+                                        名入れ自動生成・スケジュール予約配信。
+                                    </td>
+                                </tr>
+                                <tr class="group hover:bg-brand-accent/5 transition-colors">
+                                    <td class="py-8 px-8 border-b border-brand-primary/5 dark:border-white/5 align-top">
+                                        <div class="font-bold flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-lg bg-brand-accent/10 flex items-center justify-center text-brand-accent">
+                                                <i class="fas fa-user-clock text-xs"></i>
+                                            </div>
+                                            出欠・勤怠
+                                        </div>
+                                    </td>
+                                    <td class="py-8 px-8 border-b border-brand-primary/5 dark:border-white/5 opacity-60 leading-relaxed">
+                                        ログ目視突合・集計。<br>
+                                        膨大な事務コスト。
+                                    </td>
+                                    <td class="py-8 px-8 border-b border-brand-primary/5 dark:border-white/5 font-bold">
+                                        <div class="font-mono text-[10px] text-brand-cyber mb-1">> ログ・トラッキング</div>
+                                        ログ自動抽出・出席率即時ダッシュボード化。
+                                    </td>
+                                </tr>
+                                <tr class="group hover:bg-brand-accent/5 transition-colors">
+                                    <td class="py-8 px-8 align-top">
+                                        <div class="font-bold flex items-center gap-3">
+                                            <div class="w-8 h-8 rounded-lg bg-brand-accent/10 flex items-center justify-center text-brand-accent">
+                                                <i class="fas fa-chart-pie text-xs"></i>
+                                            </div>
+                                            フィードバック
+                                        </div>
+                                    </td>
+                                    <td class="py-8 px-8 opacity-60 leading-relaxed">
+                                        回収のみで活用不足。<br>
+                                        分析に時間がかかる。
+                                    </td>
+                                    <td class="py-8 px-8 font-bold">
+                                        <div class="font-mono text-[10px] text-brand-cyber mb-1">> AI感情分析</div>
+                                        AIによる要約・分類・インサイト抽出。
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+               
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- About Section -->
+     <section id="about" class="py-32 bg-brand-light dark:bg-brand-primary/10">
+        <div class="guide-container">
+            <div class="max-w-4xl mb-16 reveal">
+                <h2 class="text-4xl font-bold mb-4 font-display italic">ABOUT US </h2>
+                <div class="w-16 h-1 bg-brand-accent mb-6"></div>
+                <p class="text-brand-accent font-bold tracking-widest text-sm uppercase">Beyond the Bottleneck</p>
+            </div>
+            <div class="grid lg:grid-cols-2 gap-16 items-start">
+                <div class="reveal bg-brand-primary p-12 rounded-3xl text-white shadow-2xl relative overflow-hidden">
+                    <h2 class="text-3xl font-bold mb-6 italic">Our Mission</h2>
+                    <p class="text-lg leading-relaxed opacity-70 mb-8">失業を希望へ、スクールを社会のHUBへ。<br>人・学校・企業の三者が共に成長する、<br>持続可能なエコシステムを実装する。</p>
+                    <div class="flex items-center gap-6 font-bold text-xs">
+                        <span class="text-brand-accent uppercase tracking-widest">Innovation</span>
+                        <div class="flex-1 h-px bg-white/20"></div>
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                </div>
+                <div class="reveal space-y-8">
+                     <h2 class="text-2xl font-bold mb-6 italic">Our PHILOSOPHY</h2>
+                    <h3 class="text-3xl font-bold leading-tight">「つなぐ」ことで、<br>埋もれた価値を最大化する。</h3>
+                    <p class="text-lg opacity-80 leading-relaxed font-medium">私たちは、教育DXにTOC（Theory of Constraints：制約条件の理論）を活用します。</p>
+                    <p class="text-lg opacity-80 leading-relaxed">リスキリングにおける最大の「ボトルネック」は、知識の習得ではなく、「教育・現場・評価」の断絶にあります。<br>私たちはこのフローを最適化します。</p>
+                </div>
+                
+            </div>
+        </div>
+    </section>
+       <!-- (3) Section 3: SERVICE (Business Scheme Elements) -->
+    <section id="service" class="py-24 px-6 bg-[var(--bg-primary)]">
+        <div class="max-w-7xl mx-auto">
+            <h2 class="text-4xl font-bold text-center mb-16 text-[var(--text-primary)]">SERVICE ELEMENTS</h2>
+            <p class="text-center text-slate-500 mb-12 -mt-10">社会課題を解決し、三方良しを実現する6つの構成要素</p>
+            
+            <!-- Periodic Table Layoutish Grid -->
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                <!-- Element 1: Solution -->
+                <div class="periodic-element bg-slate-50 border border-slate-200 p-6 aspect-square flex flex-col justify-between cursor-pointer group hover:border-[var(--accent)]">
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-[var(--accent)]">01</span>
+                    <div class="text-center">
+                        <i class="fas fa-lightbulb text-3xl mb-2 text-slate-700 group-hover:text-[var(--accent)]"></i>
+                        <h4 class="font-bold text-lg">Sl</h4>
+                    </div>
+                    <span class="text-2xl text-slate-500 text-center">SocialSolutions<br>課題解決</span>
+                </div>
+
+                <!-- Element 2: Content -->
+                <div class="periodic-element bg-slate-50 border border-slate-200 p-6 aspect-square flex flex-col justify-between cursor-pointer group hover:border-[var(--accent)]">
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-[var(--accent)]">02</span>
+                    <div class="text-center">
+                        <i class="fas fa-box-open text-3xl mb-2 text-slate-700 group-hover:text-[var(--accent)]"></i>
+                        <h4 class="font-bold text-lg">Ct</h4>
+                    </div>
+                    <span class="text-2xl text-slate-500 text-center">GAI Content<br>映像教材</span>
+                </div>
+
+                <!-- Element 3: Diagnosis -->
+                <div class="periodic-element bg-slate-50 border border-slate-200 p-6 aspect-square flex flex-col justify-between cursor-pointer group hover:border-[var(--accent)]">
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-[var(--accent)]">03</span>
+                    <div class="text-center">
+                        <i class="fas fa-stethoscope text-3xl mb-2 text-slate-700 group-hover:text-[var(--accent)]"></i>
+                        <h4 class="font-bold text-lg">Dg</h4>
+                    </div>
+                    <span class="text-2xl text-slate-500 text-center">Diagnosis<br>適性診断</span>
+                </div>
+
+                <!-- Element 4: Hybrid Edu -->
+                <div class="periodic-element bg-slate-50 border border-slate-200 p-6 aspect-square flex flex-col justify-between cursor-pointer group hover:border-[var(--accent)]">
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-[var(--accent)]">04</span>
+                    <div class="text-center">
+                        <i class="fas fa-chalkboard-user text-3xl mb-2 text-slate-700 group-hover:text-[var(--accent)]"></i>
+                        <h4 class="font-bold text-lg">Oe</h4>
+                    </div>
+                    <span class="text-2xl text-slate-500 text-center">online Edu<br>オンライン</span>
+                </div>
+                
+                 <!-- Element 5: Matching -->
+                 <div class="periodic-element bg-slate-50 border border-slate-200 p-6 aspect-square flex flex-col justify-between cursor-pointer group hover:border-[var(--accent)]">
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-[var(--accent)]">05</span>
+                    <div class="text-center">
+                        <i class="fas fa-handshake text-3xl mb-2 text-slate-700 group-hover:text-[var(--accent)]"></i>
+                        <h4 class="font-bold text-lg">Mt</h4>
+                    </div>
+                    <span class="text-2xl text-slate-500 text-center">Matching<br>就職支援</span>
+                </div>
+
+                 <!-- Element 6: Win-Win -->
+                 <div class="periodic-element bg-slate-50 border border-slate-200 p-6 aspect-square flex flex-col justify-between cursor-pointer group hover:border-[var(--accent)]">
+                    <span class="text-xs font-bold text-slate-400 group-hover:text-[var(--accent)]">06</span>
+                    <div class="text-center">
+                        <i class="fas fa-users text-3xl mb-2 text-slate-700 group-hover:text-[var(--accent)]"></i>
+                        <h4 class="font-bold text-lg">W3</h4>
+                    </div>
+                    <span class="text-2xl text-slate-500 text-center">P&L<br>収益モデル</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="media-network" class="py-32 bg-white dark:bg-brand-dark/50 overflow-hidden">
+        <div class="guide-container">
+            <div class="mb-16 reveal">
+                <h2 class="text-3xl font-bold mb-4 font-display italic uppercase tracking-tighter">
+                    Strategic Alliance 
+                </h2>
+                <div class="w-24 h-1.5 bg-brand-accent mb-8"></div>
+                <p class="text-lg opacity-80">個人・社会・企業を繋ぐ、生成AIエコシステムの核となるリソース群です。</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch reveal">
+                
+                <div class="relative group h-full min-h-[400px]">
+                    <a href="https://saipon.jp/h/chatgpt/af_bl_m" target="_blank" rel="noopener" class="block h-full">
+                        <div class="h-full rounded-3xl overflow-hidden shadow-2xl transition-all duration-500 transform group-hover:-translate-y-2 flex flex-col bg-brand-primary border border-white/10">
+                            <div class="h-2/5 bg-gradient-to-br from-brand-accent to-red-800 flex flex-col items-center justify-center p-6 text-white">
+                                <span class="text-[10px] tracking-[0.3em] font-bold uppercase opacity-80 mb-2">Special Program</span>
+                                <h4 class="text-3xl font-display font-bold text-center leading-none">ChatGPT<br>MASTER</h4>
+                            </div>
+                            <div class="h-3/5 p-8 bg-white dark:bg-slate-900 flex flex-col justify-between">
+                                <div>
+                                    <h3 class="text-xl font-bold text-brand-primary dark:text-white mb-4">
+                                        最短最速でAIを使いこなす。<br>
+                                        <span class="text-brand-accent underline underline-offset-4 text-lg">プロンプトの真髄を公開</span>
+                                    </h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                                        初心者からプロフェッショナルまで。選ばれ続ける最高峰のAI教育カリキュラム。
+                                    </p>
+                                </div>
+                                <div class="mt-6">
+                                    <span class="inline-flex items-center text-sm font-bold text-brand-accent">
+                                        公式LPを見る <i class="fas fa-external-link-alt ml-2"></i>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="group flex flex-col bg-gray-50 dark:bg-white/5 rounded-3xl overflow-hidden shadow-xl border border-transparent hover:border-brand-accent transition-all duration-300">
+                    <div class="relative aspect-video bg-black shadow-inner">
+                        <iframe 
+                            class="absolute inset-0 w-full h-full"
+                            src="https://www.youtube.com/embed/39CAumS_f00" 
+                            title="YouTube video player" 
+                            frameborder="0" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                    <div class="p-8 flex-grow flex flex-col justify-center">
+                        <span class="text-brand-accent font-bold text-xs tracking-widest uppercase mb-2">Featured Movie</span>
+                        <h3 class="text-xl font-bold leading-tight">
+                            生成AIが切り拓く、未来
+                        </h3>
+                        <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">
+                            なぜ今、スキルの再定義が必要なのか？動画で詳しく解説します。
+                        </p>
+                    </div>
+                </div>
+
+                <div class="relative group h-full min-h-[400px]">
+                    <a href="https://wit-it.co.jp/" target="_blank" rel="noopener" class="block h-full">
+                        <div class="h-full rounded-3xl overflow-hidden shadow-2xl transition-all duration-500 transform group-hover:-translate-y-2 flex flex-col bg-slate-950 border border-brand-cyber/20">
+                            <div class="h-2/5 bg-[#0a0a0a] relative overflow-hidden flex items-center justify-center border-b border-white/5">
+                                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-brand-cyber via-transparent to-transparent"></div>
+                                <div class="relative z-10 text-center">
+                                    <div class="text-brand-cyber font-display text-4xl font-bold tracking-tighter">WIT-IT</div>
+                                    <div class="text-white/40 text-[9px] tracking-[0.4em] uppercase mt-2">Information Technology</div>
+                                </div>
+                            </div>
+                            <div class="h-3/5 p-8 bg-[#0f172a] text-white flex flex-col justify-between">
+                                <div>
+                                    <span class="inline-block px-2 py-1 rounded bg-brand-cyber/10 text-brand-cyber text-[10px] font-bold mb-4">PARTNER</span>
+                                    <h3 class="text-xl font-bold leading-relaxed mb-4">
+                                        IT×DXで<br>
+                                        <span class="text-brand-cyber">ビジネスの未来を実装する。</span>
+                                    </h3>
+                                    <p class="text-xs text-white/50 leading-relaxed">
+                                        株式会社WIT-ITは、高度な技術力と生成AIの知見を融合させ、企業のデジタル変革を支援します。
+                                    </p>
+                                </div>
+                                <div class="mt-6 flex items-center justify-between border-t border-white/10 pt-4">
+                                    <span class="text-xs font-medium text-white/70">コーポレートサイト</span>
+                                    <div class="w-8 h-8 rounded-full bg-white/5 flex items-center justify-center group-hover:bg-brand-cyber group-hover:text-slate-900 transition-colors">
+                                        <i class="fas fa-chevron-right text-xs"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Access Section -->
+    <section id="access" class="py-32 bg-white dark:bg-brand-dark">
+        <div class="guide-container">
+            <div class="reveal mb-12">
+                <h2 class="text-4xl font-bold mb-4 font-display italic">ACCESS</h2>
+                <div class="w-16 h-1 bg-brand-accent"></div>
+            </div>
+            <div class="grid lg:grid-cols-3 gap-12 items-start reveal">
+                <div class="space-y-6">
+                    <div>
+                        <h3 class="text-xl font-bold mb-2">WASEDA GAI education,inc</h3>
+                        <p class="opacity-70 text-sm leading-relaxed">
+                            〒169-0075<br>
+                            東京都新宿区高田馬場2-14
+                        </p>
+                    </div>
+                    <div class="space-y-3">
+                        <p class="text-sm flex items-center gap-3">
+                            <i class="fas fa-phone text-brand-accent"></i>
+                            03-4949-****
+                        </p>
+                        <p class="text-sm flex items-center gap-3">
+                            <i class="fas fa-subway text-brand-accent"></i>
+                            高田馬場駅より徒歩5分
+                        </p>
+                    </div>
+                    <a href="https://maps.google.com/?q=東京都新宿区高田馬場2-14-2" target="_blank" class="inline-block bg-brand-primary text-white text-xs font-bold px-6 py-3 rounded hover:bg-brand-accent transition-colors">
+                        GOOGLE MAPSで開く <i class="fas fa-external-link-alt ml-2"></i>
+                    </a>
+                </div>
+                <!-- Standard Google Map -->
+                <div class="lg:col-span-2 h-[450px] rounded-2xl overflow-hidden shadow-lg border border-gray-100 dark:border-white/5">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3239.529244498522!2d139.7013!3d35.7138!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x60188d3900000001%3A0x0!2zMzXCsDQyJzUwLjAiTiAxMznCsDQyJzA0LjciRQ!5e0!3m2!1sja!2sjp!4v1700000000000!5m2!1sja!2sjp" width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+        </div>
+    </section>
+
+  <!-- Contact Section -->
+    <section id="contact" class="py-20 lg:py-32 bg-white dark:bg-brand-dark">
+        <div class="guide-container">
+            <div class="max-w-4xl mx-auto reveal">
+                <div class="text-center mb-12 lg:mb-16">
+                    <h2 class="text-3xl lg:text-4xl font-bold mb-4 font-display italic uppercase">Contact</h2>
+                    <div class="w-16 lg:w-20 h-1 bg-brand-accent mx-auto"></div>
+                </div>
+                
+               <form action="https://script.google.com/macros/s/AKfycbz1IgbIpreMB9blmke6cPZ88hzbmqoV00ZxQPMIToHQRZe6YJXTY0IrMxtKXagy_LAXzg/exec" 
+      method="POST" 
+      class="floating-card grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 bg-brand-light/50 dark:bg-brand-primary/10 p-8 lg:p-16 rounded-[2.5rem] shadow-xl">
+    
+    <div class="space-y-2">
+        <label class="text-[9px] font-bold opacity-50 uppercase tracking-[0.2em]">Name</label>
+        <input type="text" name="name" placeholder="早稲田 太郎" required
+               class="w-full px-5 py-3 lg:py-4 rounded-xl bg-white dark:bg-white/5 border border-brand-primary/10 outline-none text-sm focus:ring-2 focus:ring-brand-accent transition-all">
+    </div>
+
+    <div class="space-y-2">
+        <label class="text-[9px] font-bold opacity-50 uppercase tracking-[0.2em]">Organization</label>
+        <input type="text" name="organization" placeholder="〇〇株式会社" 
+               class="w-full px-5 py-3 lg:py-4 rounded-xl bg-white dark:bg-white/5 border border-brand-primary/10 outline-none text-sm focus:ring-2 focus:ring-brand-accent transition-all">
+    </div>
+
+    <div class="md:col-span-2 space-y-2">
+        <label class="text-[9px] font-bold opacity-50 uppercase tracking-[0.2em]">Email</label>
+        <input type="email" name="email" placeholder="mail@example.com" required
+               class="w-full px-5 py-3 lg:py-4 rounded-xl bg-white dark:bg-white/5 border border-brand-primary/10 outline-none text-sm focus:ring-2 focus:ring-brand-accent transition-all">
+    </div>
+    
+    <div class="md:col-span-2 space-y-2">
+        <label class="text-[9px] font-bold opacity-50 uppercase tracking-[0.2em]">Subject</label>
+        <select name="category" required
+                class="w-full px-5 py-3 lg:py-4 rounded-xl bg-white dark:bg-white/5 border border-brand-primary/10 outline-none text-sm focus:ring-2 focus:ring-brand-accent transition-all cursor-pointer appearance-none">
+            <option value="" disabled selected>選択してください</option>
+            <option value="SERVICEについて">SERVICEについて</option>
+            <option value="カリキュラムについて">カリキュラムについて</option>
+            <option value="見積りその他">見積りその他</option>
+        </select>
+    </div>
+
+    <div class="md:col-span-2 space-y-2">
+        <label class="text-[9px] font-bold opacity-50 uppercase tracking-[0.2em]">Message</label>
+        <textarea name="message" rows="4" placeholder="詳細をご記入ください" required
+                  class="w-full px-5 py-3 lg:py-4 rounded-xl bg-white dark:bg-white/5 border border-brand-primary/10 outline-none text-sm focus:ring-2 focus:ring-brand-accent transition-all"></textarea>
+    </div>
+    
+    <div class="md:col-span-2 pt-4">
+        <button type="submit" class="w-full py-4 lg:py-5 bg-brand-primary text-white font-bold rounded-xl hover:bg-brand-accent transition-all shadow-lg flex items-center justify-center gap-3 group">
+            <span>送信する　＞＞＞</span>
+            <i class="fas fa-paper-plane group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform"></i>
+        </button>
+    </div>
+</form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+         <footer class="py-12 bg-brand-dark text-white border-t border-white/5">
+        <div class="container mx-auto px-6 text-center">
+                    <div class="font-display font-bold text-2xl mb-4 uppercase">WASEDA GAI <span class="text-brand-accent">EDU</span></div>
+                    <p class="text-brand-cyber font-bold text-sm tracking-widest mb-4">Next-Gen AI Training & Social Infrastructure Lab<br>社会のボトルネックを、AI Educationで、新しい未来を。</p>
+                    
+                    </p>
+                </div>
+            <div class="flex flex-wrap justify-center gap-x-8 gap-y-4 mb-8 text-xs font-bold opacity-60 tracking-widest">
+                <a href="#top" class="hover:text-brand-accent transition">TOP</a>
+                <a href="#service" class="hover:text-brand-accent transition">SERVICE</a>
+                <a href="#curriculum" class="text-xs font-bold hover:text-brand-accent transition tracking-widest uppercase">CURRICULUM</a>
+                <a href="#about" class="hover:text-brand-accent transition">ABOUT</a>
+                <a href="#access" class="hover:text-brand-accent transition">ACCESS</a>
+                <a href="#contact" class="hover:text-brand-accent transition">CONTACT</a>
+                
+            </div>
+            <p class="text-[10px] opacity-40 font-mono tracking-tighter text-center">
+                © 2026 WASEDA GAI EDUCATION Inc., ALL RIGHTS RESERVED.
+            </p>
+        </div>
+    </footer>
+   
+ 
+
+    <script>
+        // Intersection Observer for Reveal Animation
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        // Dark Mode Toggle
+        const modeBtn = document.getElementById('mode-toggle');
+        modeBtn.addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+        });
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.classList.add('dark');
+
+        // Mobile Menu Toggle
+        const menuOpen = document.getElementById('menu-open');
+        const menuClose = document.getElementById('menu-close');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        const toggleMenu = () => {
+            mobileMenu.classList.toggle('translate-x-full');
+            document.body.classList.toggle('overflow-hidden');
+        };
+
+        menuOpen.addEventListener('click', toggleMenu);
+        menuClose.addEventListener('click', toggleMenu);
+        mobileLinks.forEach(link => link.addEventListener('click', toggleMenu));
+    </script>
+    <script>
+    // 要素の取得
+    const menuOpenBtn = document.getElementById('menu-open');
+    const menuCloseBtn = document.getElementById('menu-close');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const mobileLinks = document.querySelectorAll('.mobile-link');
+
+    // メニューを開く関数
+    const openMenu = () => {
+        mobileMenu.classList.remove('translate-x-full');
+        mobileMenu.classList.add('translate-x-0');
+        // 背面のスクロールを禁止
+        document.body.style.overflow = 'hidden';
+    };
+
+    // メニューを閉じる関数
+    const closeMenu = () => {
+        mobileMenu.classList.remove('translate-x-0');
+        mobileMenu.classList.add('translate-x-full');
+        // スクロール禁止を解除
+        document.body.style.overflow = '';
+    };
+
+    // イベントリスナーの登録
+    menuOpenBtn.addEventListener('click', openMenu);
+    menuCloseBtn.addEventListener('click', closeMenu);
+
+    // リンクをクリックした時にメニューを閉じる（ページ内アンカー対策）
+    mobileLinks.forEach(link => {
+        link.addEventListener('click', closeMenu);
+    });
+
+    // ダークモード切り替え（既存のトグル用）
+    const modeToggle = document.getElementById('mode-toggle');
+    modeToggle.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+    });
+</script>
+</body>
+</html>
+
+
